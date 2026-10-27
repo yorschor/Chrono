@@ -11,7 +11,7 @@ public class StampVersionTask : Microsoft.Build.Utilities.Task
     public bool UseEnvVars { get; set; }
 
     /// <summary>
-    /// Version file name, or several separated by ',' or ';' in order of preference. Empty means "version.yml".
+    /// Version file name, or several separated by ',' in order of preference. Empty means "version.yml".
     /// Set with the ChronoVersionFile MSBuild property.
     /// </summary>
     public string VersionFileName { get; set; }

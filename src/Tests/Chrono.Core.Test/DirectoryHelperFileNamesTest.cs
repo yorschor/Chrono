@@ -230,7 +230,7 @@ public class DirectoryHelperFileNamesTest : IDisposable
     [InlineData("   ", new[] { "version.yml" })]
     [InlineData("component.yml", new[] { "component.yml" })]
     [InlineData("component.yml, version.yml", new[] { "component.yml", "version.yml" })]
-    [InlineData("a.yml;b.yml , c.yml", new[] { "a.yml", "b.yml", "c.yml" })]
+    [InlineData("a.yml,b.yml , c.yml", new[] { "a.yml", "b.yml", "c.yml" })]
     [InlineData(",,", new string[0])]
     public void ParseFileNames_SplitsAndTrims(string? input, string[] expected)
     {
@@ -249,6 +249,7 @@ public class DirectoryHelperFileNamesTest : IDisposable
     [InlineData("sub/component.yml")]
     [InlineData("..\\component.yml")]
     [InlineData("..")]
+    [InlineData("a.yml;b.yml")]
     [InlineData(" ")]
     public void ValidateFileNames_RejectsPathsAndEmpty(string name)
     {

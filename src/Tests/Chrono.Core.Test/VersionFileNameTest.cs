@@ -91,7 +91,7 @@ public class VersionFileNameTest : IDisposable
         var start = Path.Combine(_dir, "svc");
         Directory.CreateDirectory(start);
 
-        var result = VersionInfo.Get(useEnvVars: true, rootPath: start, versionFileName: "component.yml;version.yml");
+        var result = VersionInfo.Get(useEnvVars: true, rootPath: start, versionFileName: "component.yml,version.yml");
 
         Assert.True(result.Success, result.Message);
         Assert.Equal(version, result.Data.VersionFilePath);
@@ -133,6 +133,17 @@ public class VersionFileNameTest : IDisposable
 
         Assert.True(result.Success, result.Message);
         Assert.Equal("4.5.6", result.Data.GetVersion().Data);
+    }
+
+    [Fact]
+    public void Get_WithSemicolonList_FailsAndNamesTheComma()
+    {
+        Write("component.yml", "7.7.7");
+
+        var result = VersionInfo.Get(useEnvVars: true, rootPath: _dir, versionFileName: "component.yml;version.yml");
+
+        Assert.False(result.Success);
+        Assert.Contains("Separate several names with ','", result.Message);
     }
 
     [Theory]
