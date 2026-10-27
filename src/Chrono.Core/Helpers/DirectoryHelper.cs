@@ -48,17 +48,23 @@ public static class DirectoryHelper
         }
         var candidateNames = ExpandCandidateFileNames(targetFileNames);
         var start = Path.GetFullPath(startDirectory);
-        if (File.Exists(start))
+        var namedFile = File.Exists(start) ? start : null;
+        if (namedFile != null)
         {
             start = Path.GetDirectoryName(start);
         }
 
         var stop = TrimDirectory(Path.GetFullPath(stopDirectory));
-        var comparison = Path.DirectorySeparatorChar == '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
-        var trimmedStart = TrimDirectory(start);
-        if (!trimmedStart.Equals(stop, comparison) && !trimmedStart.StartsWith(stop + Path.DirectorySeparatorChar, comparison))
+        if (!IsInsideOrEqual(start, stop))
         {
             return Result.Fail<string>($"{start} is not inside {stop}");
+        }
+
+        // A start that names one of the candidate files is that file, even if a sibling with the other extension exists.
+        if (namedFile != null && IndexOfName(candidateNames, Path.GetFileName(namedFile)) != int.MaxValue)
+        {
+            Logger.Trace($"Using explicitly named version file {namedFile}");
+            return Result.Ok(namedFile);
         }
 
         // Only the start directory and its parents up to the stop directory can provide the version file.
@@ -75,10 +81,24 @@ public static class DirectoryHelper
                 }
             }
 
-            if (TrimDirectory(dir.FullName).Equals(stop, comparison)) break;
+            if (TrimDirectory(dir.FullName).Equals(stop, PathComparison)) break;
         }
 
         return Result.Fail<string>($"No {string.Join(" or ", candidateNames)} present in or above {start}");
+    }
+
+    private static StringComparison PathComparison =>
+        Path.DirectorySeparatorChar == '\\' ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
+
+    private static bool IsInsideOrEqual(string directory, string trimmedStop)
+    {
+        var trimmed = TrimDirectory(directory);
+        if (trimmed.Equals(trimmedStop, PathComparison)) return true;
+
+        // A root like "/" already ends with the separator, "C:\" is trimmed to "C:" and needs it.
+        var separator = Path.DirectorySeparatorChar.ToString();
+        var prefix = trimmedStop.EndsWith(separator) ? trimmedStop : trimmedStop + separator;
+        return trimmed.StartsWith(prefix, PathComparison);
     }
 
     private static string TrimDirectory(string path) =>

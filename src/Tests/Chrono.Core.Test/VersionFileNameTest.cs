@@ -121,6 +121,20 @@ public class VersionFileNameTest : IDisposable
         Assert.Contains("does not exist", result.Message);
     }
 
+    [Fact]
+    public void Get_Version12Signature_StillExistsAndWorks()
+    {
+        // Assemblies compiled against Chrono.Core 1.2.0 call this exact method.
+        var legacy = typeof(VersionInfo).GetMethod(nameof(VersionInfo.Get), [typeof(bool), typeof(bool), typeof(string), typeof(string)]);
+        Assert.NotNull(legacy);
+        Write("version.yml", "4.5.6");
+
+        var result = (Huxy.Result<VersionInfo>)legacy.Invoke(null, [false, true, _dir, ""])!;
+
+        Assert.True(result.Success, result.Message);
+        Assert.Equal("4.5.6", result.Data.GetVersion().Data);
+    }
+
     [Theory]
     [InlineData("sub/component.yml")]
     [InlineData("..\\component.yml")]

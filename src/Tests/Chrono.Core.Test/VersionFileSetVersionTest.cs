@@ -67,6 +67,23 @@ public class VersionFileSetVersionTest : IDisposable
         Assert.Equal(content.Replace("'1.0.0'", "'3.0.0'"), File.ReadAllText(path));
     }
 
+    [Theory]
+    [InlineData("&v 1.0.0", "&v 3.0.0")]
+    [InlineData("!!str 1.0.0", "!!str 3.0.0")]
+    [InlineData("&v '1.0.0'", "&v '3.0.0'")]
+    [InlineData("&v !!str \"1.0.0\"", "&v !!str \"3.0.0\"")]
+    public void SetVersion_ValueWithAnchorOrTag_ReplacesOnlyTheValue(string before, string after)
+    {
+        var path = Write("anchor.yml", $"version: {before}\ndefault:\n  versionSchema: '{{major}}.{{minor}}.{{patch}}'\n");
+        var versionInfo = new VersionInfo(path, new VersionInfoTest.MockGitInfoProvider(), true);
+
+        var result = versionInfo.SetVersion("3.0.0");
+
+        Assert.True(result.Success, result.Message);
+        Assert.Equal($"version: {after}\ndefault:\n  versionSchema: '{{major}}.{{minor}}.{{patch}}'\n", File.ReadAllText(path));
+        Assert.True(VersionFile.From(path).Success);
+    }
+
     [Fact]
     public void From_UnknownKey_StillFails()
     {

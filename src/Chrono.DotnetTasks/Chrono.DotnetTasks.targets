@@ -16,7 +16,15 @@
 
     <Target Name="StampVersions" BeforeTargets="$(ChronoTargetsBefore)">
         <Message Text="StampVersions target is being executed using $(Chrono_PlatformSuffix)" Importance="high"/>
-        <StampVersionTask IgnoreDirtyRepo="$(IgnoreDirtyRepo)" UseEnvVars="$(UseEnvVars)" VersionFileName="$(ChronoVersionFile)">
+        <!-- Two calls on purpose: without ChronoVersionFile the task gets exactly the parameters of Chrono 1.2.0.
+             Framework MSBuild nodes can keep an older task assembly loaded, which rejects an unknown parameter (MSB4064). -->
+        <StampVersionTask Condition="'$(ChronoVersionFile)' == ''" IgnoreDirtyRepo="$(IgnoreDirtyRepo)" UseEnvVars="$(UseEnvVars)">
+            <Output TaskParameter="AssemblyVersion" PropertyName="AssemblyVersion"/>
+            <Output TaskParameter="FileVersion" PropertyName="FileVersion"/>
+            <Output TaskParameter="InformationalVersion" PropertyName="InformationalVersion"/>
+            <Output TaskParameter="PackageVersion" PropertyName="PackageVersion"/>
+        </StampVersionTask>
+        <StampVersionTask Condition="'$(ChronoVersionFile)' != ''" IgnoreDirtyRepo="$(IgnoreDirtyRepo)" UseEnvVars="$(UseEnvVars)" VersionFileName="$(ChronoVersionFile)">
             <Output TaskParameter="AssemblyVersion" PropertyName="AssemblyVersion"/>
             <Output TaskParameter="FileVersion" PropertyName="FileVersion"/>
             <Output TaskParameter="InformationalVersion" PropertyName="InformationalVersion"/>
