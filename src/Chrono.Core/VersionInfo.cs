@@ -1,3 +1,4 @@
+using System.ComponentModel;
 using System.Text.RegularExpressions;
 using Chrono.Core.GitInfo;
 using Chrono.Core.Helpers;
@@ -120,6 +121,22 @@ public class VersionInfo
     /// <returns>A result containing the <see cref="VersionInfo"/>.</returns>
     public static Result<VersionInfo> Get(bool allowDirtyRepo = false, bool useEnvVars = false, string rootPath = "",
         string targetVersionFile = "", string versionFileName = "")
+    {
+        return GetCore(allowDirtyRepo, useEnvVars, rootPath, targetVersionFile, versionFileName);
+    }
+
+    /// <summary>
+    /// The signature from Chrono.Core 1.2.0, kept so assemblies compiled against it keep working.
+    /// It has no optional parameters on purpose: calls with fewer arguments bind to the overload above.
+    /// </summary>
+    [EditorBrowsable(EditorBrowsableState.Never)]
+    public static Result<VersionInfo> Get(bool allowDirtyRepo, bool useEnvVars, string rootPath, string targetVersionFile)
+    {
+        return GetCore(allowDirtyRepo, useEnvVars, rootPath, targetVersionFile, "");
+    }
+
+    private static Result<VersionInfo> GetCore(bool allowDirtyRepo, bool useEnvVars, string rootPath,
+        string targetVersionFile, string versionFileName)
     {
         var versionFileNames = DirectoryHelper.ParseFileNames(versionFileName);
         var fileNameCheck = DirectoryHelper.ValidateFileNames(versionFileNames);
