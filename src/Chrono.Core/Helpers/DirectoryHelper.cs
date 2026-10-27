@@ -112,7 +112,7 @@ public static class DirectoryHelper
             .FirstOrDefault();
 
     /// <summary>
-    /// Splits a user supplied list of version file names (separated by ',' or ';') into single names.
+    /// Splits a user supplied list of version file names (separated by ',') into single names.
     /// An empty value gives the default "version.yml".
     /// </summary>
     public static IReadOnlyList<string> ParseFileNames(string value)
@@ -122,7 +122,7 @@ public static class DirectoryHelper
             return ["version.yml"];
         }
 
-        return value.Split([',', ';'], StringSplitOptions.RemoveEmptyEntries)
+        return value.Split([','], StringSplitOptions.RemoveEmptyEntries)
             .Select(name => name.Trim())
             .Where(name => name.Length > 0)
             .ToArray();
@@ -140,6 +140,11 @@ public static class DirectoryHelper
 
         foreach (var name in fileNames)
         {
+            if (name != null && name.Contains(';'))
+            {
+                return Result.Fail($"'{name}' is not a valid version file name. Separate several names with ',' not ';'.");
+            }
+
             if (string.IsNullOrWhiteSpace(name) || name.IndexOfAny(['/', '\\']) >= 0 || name is "." or "..")
             {
                 return Result.Fail($"'{name}' is not a valid version file name. Use a plain file name like 'component.yml', not a path.");

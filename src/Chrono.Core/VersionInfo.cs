@@ -113,7 +113,7 @@ public class VersionInfo
     /// A catch-all method that attempts to resolve and parse a <see cref="VersionInfo"/> based on the defaults.
     /// </summary>
     /// <param name="versionFileName">
-    /// Name of the version file to look for, or several names separated by ',' or ';' in order of preference
+    /// Name of the version file to look for, or several names separated by ',' in order of preference
     /// (for example "component.yml,version.yml"). Plain file names only. Empty means the default "version.yml",
     /// which also accepts "version.yaml". Names are matched case-insensitively, and a name ending in .yml or .yaml
     /// also matches the other extension.
