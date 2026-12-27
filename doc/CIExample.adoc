@@ -41,7 +41,7 @@ OneDev command step:
 ----
 - !CommandStep
   name: chrono version
-  image: mcr.microsoft.com/dotnet/sdk:9.0
+  image: mcr.microsoft.com/dotnet/sdk:11.0
   interpreter: !DefaultInterpreter
     commands: |
       dotnet tool install -g Chrono.CLI
