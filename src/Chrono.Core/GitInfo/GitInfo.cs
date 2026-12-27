@@ -70,7 +70,7 @@ namespace Chrono.Core.GitInfo
 
         private static string Read(string name) => Environment.GetEnvironmentVariable(name) ?? string.Empty;
 
-        private static string StripRef(string value)
+        internal static string StripRef(string value)
         {
             foreach (var prefix in new[] { "refs/heads/", "refs/tags/" })
             {
@@ -85,9 +85,11 @@ namespace Chrono.Core.GitInfo
     {
         public const string CiVar = "GITHUB_REPOSITORY";
 
-        public string BranchName => Environment.GetEnvironmentVariable("GITHUB_REF");
-        // GITHUB_REF is also set for branches.
-        public string TagName => BranchName?.StartsWith("refs/tags/", StringComparison.Ordinal) == true ? BranchName : "";
+        // GITHUB_REF is the full ref, "refs/heads/main" for a branch and "refs/tags/v1.0" for a tag.
+        private static string Ref => Environment.GetEnvironmentVariable("GITHUB_REF") ?? "";
+
+        public string BranchName => GenericEnvProvider.StripRef(Ref);
+        public string TagName => Ref.StartsWith("refs/tags/", StringComparison.Ordinal) ? BranchName : "";
         public string CommitHash => Environment.GetEnvironmentVariable("GITHUB_SHA");
         public string CommitShortHash => CommitHash.Substring(0, 7);
         public Result LoadGitInfo(bool allowDirtyRepo, string dirtyRepoPlaceholder = "") => Result.Ok();

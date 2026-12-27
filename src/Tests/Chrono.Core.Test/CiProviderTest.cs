@@ -57,4 +57,19 @@ public class CiProviderTest : IDisposable
 
         Assert.IsType<GenericEnvProvider>(GitInfo.GitInfo.Get());
     }
+
+    [Theory]
+    [InlineData("refs/heads/main", "main", "")]
+    [InlineData("refs/heads/release/v1.0", "release/v1.0", "")]
+    [InlineData("refs/tags/v1.0", "v1.0", "v1.0")]
+    [InlineData("refs/pull/7/merge", "refs/pull/7/merge", "")]
+    [InlineData(null, "", "")]
+    public void GitHub_ReturnsNamesWithoutTheRefPrefix(string? gitRef, string branch, string tag)
+    {
+        Environment.SetEnvironmentVariable("GITHUB_REF", gitRef);
+        var provider = new GitHubProvider();
+
+        Assert.Equal(branch, provider.BranchName);
+        Assert.Equal(tag, provider.TagName);
+    }
 }
