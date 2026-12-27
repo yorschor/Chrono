@@ -97,7 +97,8 @@ public class BaseCommandSettings : CommandSettings
         return false;
     }
 
-    internal VersionInfo? ValidateVersionInfo()
+    /// <param name="replacesVersion">True if the command overwrites the version, so the current one may be invalid.</param>
+    internal VersionInfo? ValidateVersionInfo(bool replacesVersion = false)
     {
         var infoGetResult = VersionInfo.Get(IgnoreDirty, versionFileName: VersionFileName);
         if (!infoGetResult)
@@ -107,11 +108,14 @@ public class BaseCommandSettings : CommandSettings
         }
 
         var versionInfo = infoGetResult.Data;
-        var versionResult = versionInfo.GetVersion();
-        if (!versionResult)
+        if (!replacesVersion)
         {
-            versionResult.PrintFailures();
-            return null;
+            var versionResult = versionInfo.GetVersion();
+            if (!versionResult)
+            {
+                versionResult.PrintFailures();
+                return null;
+            }
         }
 
         return ContinueIfDirty() ? versionInfo : null;

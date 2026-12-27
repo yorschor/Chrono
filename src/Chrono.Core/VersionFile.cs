@@ -162,7 +162,7 @@ public class VersionFile
 
             if (!RegexPatterns.VersionYamlTagRegex.IsMatch(text))
                 return Result.Fail(
-                    "Version key not found in YAML file. If you see this... Something major broke. Please file a new issue at github.com/yorschor/chrono");
+                    $"No version defined in {path} itself, so there is nothing to change. Add a line like 'version: 1.0.0'.");
 
             // Only the first (top-level) version value is replaced; everything else in the file stays untouched.
             var newText = RegexPatterns.VersionYamlTagRegex.Replace(text, m =>

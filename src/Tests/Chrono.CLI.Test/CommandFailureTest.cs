@@ -47,4 +47,39 @@ public class CommandFailureTest
         Assert.Equal(1, exitCode);
         Assert.Contains("x[y] is not a valid version", output);
     }
+
+    [Theory]
+    [InlineData("get")]
+    [InlineData("bump", "minor")]
+    [InlineData("set", "2.0.0")]
+    [InlineData("tag")]
+    [InlineData("branch")]
+    [InlineData("release")]
+    public void MissingVersion_FailsAndChangesNothing(params string[] command)
+    {
+        var path = Path.Combine(_app.TempDirectory, "version.yml");
+        var content = File.ReadAllText(path).Replace("version: 1.0.0", "");
+        File.WriteAllText(path, content);
+
+        var (exitCode, output) = _app.Run([.. command, "-i"]);
+
+        Assert.Equal(1, exitCode);
+        Assert.Contains("No version defined", output);
+        Assert.Equal(content, File.ReadAllText(path));
+        using var repo = new Repository(_app.TempDirectory);
+        Assert.Single(repo.Branches);
+        Assert.Empty(repo.Tags);
+    }
+
+    [Fact]
+    public void Set_RepairsAnInvalidVersion()
+    {
+        var path = Path.Combine(_app.TempDirectory, "version.yml");
+        File.WriteAllText(path, File.ReadAllText(path).Replace("version: 1.0.0", "version: 1.0.0-beta"));
+
+        var (exitCode, output) = _app.Run(["set", "2.0.0", "-i"]);
+
+        Assert.True(exitCode == 0, output);
+        Assert.Contains("version: 2.0.0\n", File.ReadAllText(path).ReplaceLineEndings("\n"));
+    }
 }

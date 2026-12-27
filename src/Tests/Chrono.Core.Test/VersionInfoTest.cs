@@ -73,12 +73,12 @@ namespace Chrono.Core.Test
         }
 
         [Fact]
-        public void TestGetVersion_FileWithoutDefault_FailsWithClearMessage()
+        public void TestGetVersion_InvalidVersion_FailsWithClearMessage()
         {
             var result = CreateVersionInfoInstance(InvalidYamlContent).GetVersion();
 
             Assert.False(result.Success);
-            Assert.Contains("No versionSchema configured", result.Message);
+            Assert.Contains("'invalid_version'", result.Message);
         }
 
         [Fact]

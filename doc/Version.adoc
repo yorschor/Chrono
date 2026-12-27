@@ -8,6 +8,7 @@ A version file consists of 3 different parts.
 * A list of branch configs
 
 In general a version file needs at least the version property and the default config (which includes a release config).
+The version has 2 to 4 numbers, like `1.2` or `1.2.3.4`. If there is no valid version, neither in the file nor in the inherited one, Chrono fails.
 You can also inherit from another version file by specifying the inheritFrom property. 
 It takes a URL or a local file, for example `file://../version.yml`. A relative path starts at the directory of the version file that contains it, and the inherited file can have any name.
 
