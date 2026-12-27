@@ -28,7 +28,7 @@ NOTE: You can use as many match statements as you want. They will be evaluated f
 
 [source,yaml]
 ----
-version: "1.0.0"
+version: "1.0.0.0"
 default:
   versionSchema: "{major}.{minor}.{patch}.{build}"
   precision: minor
@@ -48,7 +48,7 @@ If you want to match a tag instead of a branch, the "**\tag::**" prefix must be 
 
 [source,yaml]
 ----
-version: "1.0.0"
+version: "1.0.0.0"
 default:
   versionSchema: "{major}.{minor}.{patch}.{build}"
   precision: minor
@@ -69,7 +69,7 @@ Using a combination of both branch and tag matching is possible if needed. Bewar
 
 [source,yaml]
 ----
-version: "1.0.0"
+version: "1.0.0.0"
 default:
   versionSchema: "{major}.{minor}.{patch}.{build}"
   precision: minor

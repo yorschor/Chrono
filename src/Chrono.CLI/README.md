@@ -26,7 +26,7 @@ Next up create a version.yml. Chrono looks for it in the current directory and t
 For the content of version.yml either checkout the default example below.
 
 ```yml
-version: 1.0.0
+version: 1.0.0.0
 default:
   versionSchema: '{major}.{minor}.{patch}.{build}[-]{branch}[.]g{commitShortHash}'
   precision: build
