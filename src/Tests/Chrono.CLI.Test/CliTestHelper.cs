@@ -2,6 +2,7 @@ using System.Diagnostics;
 using Chrono.Core.Test;
 using LibGit2Sharp;
 using Spectre.Console;
+using Spectre.Console.Cli.Testing;
 using Spectre.Console.Testing;
 [assembly: CollectionBehavior(DisableTestParallelization = true)]
 namespace Chrono.CLI.Test;
