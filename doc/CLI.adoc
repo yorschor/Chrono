@@ -20,11 +20,11 @@ a|
 [source]
 dotnet tool install -g Chrono.CLI
 
-| Chrono.DotnetVersioning
+| Chrono.DotnetTasks
 
 a|
 [source]
-dotnet add package Chrono.DotnetVersioning
+dotnet add package Chrono.DotnetTasks
 
 |====
 == Overview

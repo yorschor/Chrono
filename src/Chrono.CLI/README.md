@@ -17,7 +17,7 @@ Git commands like _**branch/release/tag**_ are used to create a new branch or ta
 
 ### 🚀 Getting started
 In order to use Chrono you first need to have a version.yml file in the root of your project.
-Secondly you also either need to have the Chrono CLI installed or use the Chrono.DotnetVersioning package in your project.
+Secondly you also either need to have the Chrono CLI installed or use the Chrono.DotnetTasks package in your project.
 
 The CLI provides a convenience command "_chrono init_" to create a version.yml and optionally a Directory.Build.props file for setting up initial versioning.
 
