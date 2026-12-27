@@ -16,7 +16,8 @@ public class CiProviderTest : IDisposable
 
     // The tests run on a CI system themselves, so its variables are cleared first and restored afterwards.
     private readonly Dictionary<string, string?> _original =
-        CiVars.Append("GITHUB_REF").ToDictionary(name => name, Environment.GetEnvironmentVariable);
+        CiVars.Concat(["GITHUB_REF", "BUILD_SOURCEBRANCH", "BUILD_SOURCEBRANCHNAME"])
+            .ToDictionary(name => name, Environment.GetEnvironmentVariable);
 
     public CiProviderTest()
     {
@@ -68,6 +69,22 @@ public class CiProviderTest : IDisposable
     {
         Environment.SetEnvironmentVariable("GITHUB_REF", gitRef);
         var provider = new GitHubProvider();
+
+        Assert.Equal(branch, provider.BranchName);
+        Assert.Equal(tag, provider.TagName);
+    }
+
+    [Theory]
+    [InlineData("refs/heads/main", "main", "main", "")]
+    [InlineData("refs/heads/release/v1.0", "v1.0", "release/v1.0", "")]
+    [InlineData("refs/tags/v1.0", "v1.0", "v1.0", "v1.0")]
+    [InlineData("refs/pull/7/merge", "merge", "refs/pull/7/merge", "")]
+    [InlineData(null, "main", "main", "")]
+    public void AzureDevOps_ReturnsTheFullBranchName(string? sourceBranch, string sourceBranchName, string branch, string tag)
+    {
+        Environment.SetEnvironmentVariable("BUILD_SOURCEBRANCH", sourceBranch);
+        Environment.SetEnvironmentVariable("BUILD_SOURCEBRANCHNAME", sourceBranchName);
+        var provider = new AzureDevOpsProvider();
 
         Assert.Equal(branch, provider.BranchName);
         Assert.Equal(tag, provider.TagName);

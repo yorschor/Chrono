@@ -132,9 +132,11 @@ namespace Chrono.Core.GitInfo
     {
         public const string CiVar = "TF_BUILD";
 
-        public string BranchName => Environment.GetEnvironmentVariable("BUILD_SOURCEBRANCHNAME");
-        // BUILD_SOURCEBRANCHNAME has no prefix that tells a tag from a branch.
-        public string TagName => Environment.GetEnvironmentVariable("BUILD_SOURCEBRANCH")?.StartsWith("refs/tags/", StringComparison.Ordinal) == true ? BranchName : "";
+        // The full ref. BUILD_SOURCEBRANCHNAME is only its last part, "v1.0" for "refs/heads/release/v1.0".
+        private static string Ref => Environment.GetEnvironmentVariable("BUILD_SOURCEBRANCH") ?? "";
+
+        public string BranchName => Ref == "" ? Environment.GetEnvironmentVariable("BUILD_SOURCEBRANCHNAME") : GenericEnvProvider.StripRef(Ref);
+        public string TagName => Ref.StartsWith("refs/tags/", StringComparison.Ordinal) ? BranchName : "";
         public string CommitHash => Environment.GetEnvironmentVariable("BUILD_SOURCEVERSION");
         public string CommitShortHash => CommitHash.Substring(0, 7);
         public Result LoadGitInfo(bool allowDirtyRepo, string dirtyRepoPlaceholder = "") => Result.Ok();
