@@ -247,6 +247,13 @@ public class VersionInfo
                 _logger.Trace($"Schema: {schema}");
             }
 
+            if (string.IsNullOrEmpty(schema))
+            {
+                _parsedVersion = "";
+                return Result.Fail<string>(
+                    $"No versionSchema configured in {_versionPath}. Add a 'versionSchema' under 'default' or inherit one with 'inheritFrom'.");
+            }
+
             var schemaWithValues = ParseSchema(schema);
             var validated = schemaWithValues.Replace('/', '-');
             _parsedVersion = validated;
@@ -267,7 +274,11 @@ public class VersionInfo
     {
         if (_parsedVersion == "")
         {
-            GetVersion();
+            var versionResult = GetVersion();
+            if (!versionResult)
+            {
+                return Result.Fail<string>(versionResult);
+            }
         }
 
         var numericVersionMatch = RegexPatterns.NumericVersionOnlyRegex.Match(_parsedVersion);
