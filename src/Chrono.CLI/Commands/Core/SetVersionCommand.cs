@@ -16,7 +16,7 @@ public class SetVersionCommand : Command<SetVersionCommand.Settings>
 	public override int Execute(CommandContext context, Settings settings, CancellationToken cancellationToken)
 	{
 		NLogHelper.SetLogLevel(settings.Trace);
-		var versionInfo = settings.ValidateVersionInfo();
+		var versionInfo = settings.ValidateVersionInfo(replacesVersion: true);
 		if (versionInfo is null) return 1;
 
 		var setResult = versionInfo.SetVersion(settings.NewVersion);

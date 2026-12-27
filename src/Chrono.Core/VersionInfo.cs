@@ -246,6 +246,13 @@ public class VersionInfo
     {
         try
         {
+            var versionCheck = CheckFileVersion();
+            if (!versionCheck)
+            {
+                _parsedVersion = "";
+                return Result.Fail<string>(versionCheck);
+            }
+
             if (string.IsNullOrEmpty(schema))
             {
                 _logger.Trace("No custom schema provided. Using schema from branch config");
@@ -315,12 +322,14 @@ public class VersionInfo
             }
         }
 
-        var fileVersionMatch = RegexPatterns.ValidVersionRegex.Match(File.Version);
-
-
-        if (!fileVersionMatch.Success)
+        // An explicit new version may replace an invalid one, but without a version there is nothing to replace.
+        if (!setFromString || string.IsNullOrWhiteSpace(File.Version))
         {
-            _logger.Trace($"Trace: Version present in version.yml was not correct -> '{File.Version}'");
+            var versionCheck = CheckFileVersion();
+            if (!versionCheck)
+            {
+                return versionCheck;
+            }
         }
 
         if (setFromString)
@@ -409,6 +418,12 @@ public class VersionInfo
 
     public Result<string> ResolveSchema(string schema)
     {
+        var versionCheck = CheckFileVersion();
+        if (!versionCheck)
+        {
+            return Result.Fail<string>(versionCheck);
+        }
+
         try
         {
             return Result.Ok(ParseSchema(schema));
@@ -429,7 +444,7 @@ public class VersionInfo
                 return Result.Fail<string>($"No new branch schema configured for branch config ''{key}''");
             }
 
-            return Result.Ok(ParseSchema(newBranchName));
+            return ResolveSchema(newBranchName);
         }
 
         return Result.Fail<string>($"No config for branch {key} found");
@@ -445,7 +460,7 @@ public class VersionInfo
                 return Result.Fail<string>($"No new tag schema configured for branch config ''{key}''");
             }
 
-            return Result.Ok(ParseSchema(newTagName));
+            return ResolveSchema(newTagName);
         }
 
         return Result.Fail<string>($"No config for branch {key} found");
@@ -454,6 +469,18 @@ public class VersionInfo
     #endregion
 
     #region Internal
+
+    private Result CheckFileVersion()
+    {
+        if (string.IsNullOrWhiteSpace(File.Version))
+        {
+            return Result.Fail($"No version defined in {_versionPath}. Add a line like 'version: 1.0.0'.");
+        }
+
+        return Version.TryParse(File.Version, out _)
+            ? Result.Ok()
+            : Result.Fail($"'{File.Version}' in {_versionPath} is not a valid version. Use 2 to 4 numbers, for example '1.0.0'.");
+    }
 
     private Result<BranchConfig> GetConfigForCurrentBranch()
     {
