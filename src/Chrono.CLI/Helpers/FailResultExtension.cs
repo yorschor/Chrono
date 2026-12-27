@@ -34,7 +34,7 @@ public static class ResultExtension
         var omittedLinesBelow = e.FileLineLength - e.Start.Line - (e.SurroundingLines.Length - 1);
 
         AnsiConsole.MarkupLine(
-            $"YAML parsing error for [underline grey93]{e.FileName}[/] at line [grey93]{e.Start.Line}[/], column [grey93]{e.Start.Column}[/]");
+            $"YAML parsing error for [underline grey93]{Markup.Escape(e.FileName)}[/] at line [grey93]{e.Start.Line}[/], column [grey93]{e.Start.Column}[/]");
         AnsiConsole.WriteLine("");
         if (e.Start.Line - 1 >= 0)
         {
@@ -44,12 +44,18 @@ public static class ResultExtension
                 AnsiConsole.WriteLine("");
             }
 
-            AnsiConsole.MarkupLine($"[grey70]{e.Start.Line - 1}[/] {e.SurroundingLines[0]}");
+            AnsiConsole.MarkupLine($"[grey70]{e.Start.Line - 1}[/] {Markup.Escape(e.SurroundingLines[0])}");
         }
 
         var errorLine = e.SurroundingLines[1];
-        errorLine = errorLine.Insert((int)e.End.Column - 1, "[/]");
-        errorLine = errorLine.Insert((int)e.Start.Column - 1, "[RED]");
+        var start = Math.Min(Math.Max((int)e.Start.Column - 1, 0), errorLine.Length);
+        // An error can end on a later line, then the rest of this line is marked.
+        var end = e.End.Line == e.Start.Line
+            ? Math.Min(Math.Max((int)e.End.Column - 1, start), errorLine.Length)
+            : errorLine.Length;
+        errorLine = Markup.Escape(errorLine.Substring(0, start)) +
+                    "[RED]" + Markup.Escape(errorLine.Substring(start, end - start)) + "[/]" +
+                    Markup.Escape(errorLine.Substring(end));
         var lineNumberString = $"{e.Start.Line} ";
         AnsiConsole.MarkupLine($"[grey70]{lineNumberString}[/]{errorLine}");
         AnsiConsole.MarkupLine(new string(' ', (int)e.Start.Column + lineNumberString.Length - 1) + "[RED]^[/]");
@@ -57,7 +63,7 @@ public static class ResultExtension
 
         if (e.Start.Line + 1 <= e.FileLineLength)
         {
-            AnsiConsole.MarkupLine($"[grey70]{e.Start.Line + 1}[/] {e.SurroundingLines[2]}");
+            AnsiConsole.MarkupLine($"[grey70]{e.Start.Line + 1}[/] {Markup.Escape(e.SurroundingLines[2])}");
 
             if (e.Start.Column - 1 != e.FileLineLength)
             {
@@ -68,6 +74,6 @@ public static class ResultExtension
 
         AnsiConsole.WriteLine("");
         AnsiConsole.MarkupLine("[grey70]Full error message:[/]");
-        AnsiConsole.MarkupLine(e.Message);
+        AnsiConsole.WriteLine(e.Message);
     }
 }

@@ -28,7 +28,7 @@ public class BumpVersionCommand : Command<BumpVersionCommand.Settings>
 		if (!res)
 		{
 			NLogHelper.SetLogLevel(false);
-			AnsiConsole.MarkupLine($"[red]Error: {res.Message}[/]");
+			AnsiConsole.MarkupLineInterpolated($"[red]Error: {res.Message}[/]");
 			return 1;
 		}
 

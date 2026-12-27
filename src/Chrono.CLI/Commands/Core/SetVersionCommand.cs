@@ -23,7 +23,7 @@ public class SetVersionCommand : Command<SetVersionCommand.Settings>
 		if (!setResult)
 		{
 			NLogHelper.SetLogLevel(false);
-			AnsiConsole.MarkupLine($"[red]Error: {setResult.Message}[/]");
+			AnsiConsole.MarkupLineInterpolated($"[red]Error: {setResult.Message}[/]");
 			return 1;
 		}
 
