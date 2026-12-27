@@ -18,15 +18,15 @@ namespace Chrono.Core.GitInfo
         {
             // Explicit, CI-agnostic opt-in. Wins over auto-detected providers.
             if (CheckEnv(GenericEnvProvider.CiVar)) return new GenericEnvProvider();
-            if (CheckEnv("GITHUB_REPOSITORY")) return new GitHubProvider();
-            if (CheckEnv("GITLAB_CI")) return new GitLabProvider();
-            if (CheckEnv("CIRCLECI")) return new CircleCiProvider();
-            if (CheckEnv("TRAVIS")) return new TravisCiProvider();
-            if (CheckEnv("TF_BUILD")) return new AzureDevOpsProvider();
-            if (CheckEnv("BITBUCKET_BUILD_NUMBER")) return new BitbucketProvider();
-            if (CheckEnv("APPVEYOR")) return new AppVeyorProvider();
-            if (CheckEnv("DRONE")) return new DroneCiProvider();
-            if (CheckEnv("BUILDKITE")) return new BuildkiteProvider();
+            if (CheckEnv(GitHubProvider.CiVar)) return new GitHubProvider();
+            if (CheckEnv(GitLabProvider.CiVar)) return new GitLabProvider();
+            if (CheckEnv(CircleCiProvider.CiVar)) return new CircleCiProvider();
+            if (CheckEnv(TravisCiProvider.CiVar)) return new TravisCiProvider();
+            if (CheckEnv(AzureDevOpsProvider.CiVar)) return new AzureDevOpsProvider();
+            if (CheckEnv(BitbucketProvider.CiVar)) return new BitbucketProvider();
+            if (CheckEnv(AppVeyorProvider.CiVar)) return new AppVeyorProvider();
+            if (CheckEnv(DroneCiProvider.CiVar)) return new DroneCiProvider();
+            if (CheckEnv(BuildkiteProvider.CiVar)) return new BuildkiteProvider();
 
             return new GitRepoProvider(); // Default to local Git repository provider
 
@@ -83,6 +83,8 @@ namespace Chrono.Core.GitInfo
 
     public class GitHubProvider : IGitInfoProvider
     {
+        public const string CiVar = "GITHUB_REPOSITORY";
+
         public string BranchName => Environment.GetEnvironmentVariable("GITHUB_REF");
         // GITHUB_REF is also set for branches.
         public string TagName => BranchName?.StartsWith("refs/tags/", StringComparison.Ordinal) == true ? BranchName : "";
@@ -93,6 +95,8 @@ namespace Chrono.Core.GitInfo
 
     public class GitLabProvider : IGitInfoProvider
     {
+        public const string CiVar = "GITLAB_CI";
+
         public string BranchName => Environment.GetEnvironmentVariable("CI_COMMIT_REF_NAME");
         public string TagName => Environment.GetEnvironmentVariable("CI_COMMIT_TAG");
         public string CommitHash => Environment.GetEnvironmentVariable("CI_COMMIT_SHA");
@@ -102,6 +106,8 @@ namespace Chrono.Core.GitInfo
 
     public class CircleCiProvider : IGitInfoProvider
     {
+        public const string CiVar = "CIRCLECI";
+
         public string BranchName => Environment.GetEnvironmentVariable("CIRCLE_BRANCH");
         public string TagName => Environment.GetEnvironmentVariable("CIRCLE_TAG");
         public string CommitHash => Environment.GetEnvironmentVariable("CIRCLE_SHA1");
@@ -111,6 +117,8 @@ namespace Chrono.Core.GitInfo
 
     public class TravisCiProvider : IGitInfoProvider
     {
+        public const string CiVar = "TRAVIS";
+
         public string BranchName => Environment.GetEnvironmentVariable("TRAVIS_BRANCH");
         public string TagName => Environment.GetEnvironmentVariable("TRAVIS_TAG");
         public string CommitHash => Environment.GetEnvironmentVariable("TRAVIS_COMMIT");
@@ -120,6 +128,8 @@ namespace Chrono.Core.GitInfo
 
     public class AzureDevOpsProvider : IGitInfoProvider
     {
+        public const string CiVar = "TF_BUILD";
+
         public string BranchName => Environment.GetEnvironmentVariable("BUILD_SOURCEBRANCHNAME");
         // BUILD_SOURCEBRANCHNAME has no prefix that tells a tag from a branch.
         public string TagName => Environment.GetEnvironmentVariable("BUILD_SOURCEBRANCH")?.StartsWith("refs/tags/", StringComparison.Ordinal) == true ? BranchName : "";
@@ -130,6 +140,8 @@ namespace Chrono.Core.GitInfo
 
     public class BitbucketProvider : IGitInfoProvider
     {
+        public const string CiVar = "BITBUCKET_BUILD_NUMBER";
+
         public string BranchName => Environment.GetEnvironmentVariable("BITBUCKET_BRANCH");
         public string TagName => Environment.GetEnvironmentVariable("BITBUCKET_TAG");
         public string CommitHash => Environment.GetEnvironmentVariable("BITBUCKET_COMMIT");
@@ -139,6 +151,8 @@ namespace Chrono.Core.GitInfo
 
     public class AppVeyorProvider : IGitInfoProvider
     {
+        public const string CiVar = "APPVEYOR";
+
         public string BranchName => Environment.GetEnvironmentVariable("APPVEYOR_REPO_BRANCH");
         public string TagName => Environment.GetEnvironmentVariable("APPVEYOR_REPO_TAG_NAME");
         public string CommitHash => Environment.GetEnvironmentVariable("APPVEYOR_REPO_COMMIT");
@@ -148,6 +162,8 @@ namespace Chrono.Core.GitInfo
 
     public class DroneCiProvider : IGitInfoProvider
     {
+        public const string CiVar = "DRONE";
+
         public string BranchName => Environment.GetEnvironmentVariable("DRONE_BRANCH");
         public string TagName => Environment.GetEnvironmentVariable("DRONE_TAG");
         public string CommitHash => Environment.GetEnvironmentVariable("DRONE_COMMIT_SHA");
@@ -157,6 +173,8 @@ namespace Chrono.Core.GitInfo
 
     public class BuildkiteProvider : IGitInfoProvider
     {
+        public const string CiVar = "BUILDKITE";
+
         public string BranchName => Environment.GetEnvironmentVariable("BUILDKITE_BRANCH");
         public string TagName => Environment.GetEnvironmentVariable("BUILDKITE_TAG");
         public string CommitHash => Environment.GetEnvironmentVariable("BUILDKITE_COMMIT");
