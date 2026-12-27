@@ -20,6 +20,17 @@ public class CliTestHelper : CoreTestHelper
 
     #endregion
 
+    /// <summary>Runs a command in the test repository, or in another directory, and returns its exit code and output.</summary>
+    public (int ExitCode, string Output) Run(string[] command, string directory = "")
+    {
+        Directory.SetCurrentDirectory(string.IsNullOrEmpty(directory) ? TempDirectory : directory);
+        var console = new TestConsole();
+        console.Profile.Width = 500;
+        AnsiConsole.Console = console;
+        var result = _fixture.Run(command);
+        return (result.ExitCode, console.Output);
+    }
+
     public void RunAndAssert(string[] command, string expectedOutput)
     {
         Directory.SetCurrentDirectory(TempDirectory);
