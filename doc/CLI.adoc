@@ -91,7 +91,7 @@ Read branch, tag and commit from the CI environment instead of the local git rep
 Manually specify the Git repository root (defaults to discovering from CWD). The path must exist, otherwise the command fails.
 
 * [Target] ->
-Optional path to a directory or version file to start the version file lookup from (defaults to the current directory). The path must exist, otherwise the command fails.
+Optional path to a directory or a version file (defaults to the current directory). For a directory the version file lookup starts there, and `-f` sets the name to look for. A `.yml` or `.yaml` file is used as is, whatever its name, and `-f` is ignored. The path must exist, otherwise the command fails.
 
 == The Set command
 

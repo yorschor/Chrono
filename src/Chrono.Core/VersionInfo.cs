@@ -155,6 +155,12 @@ public class VersionInfo
             }
         }
 
+        // A yaml file passed as the target is the version file, whatever its name. It wins over a configured name.
+        if (System.IO.File.Exists(targetVersionFile) && DirectoryHelper.HasVersionFileExtension(targetVersionFile))
+        {
+            versionFileNames = [Path.GetFileName(targetVersionFile)];
+        }
+
         var gitSearchDirectory = string.IsNullOrEmpty(rootPath) ? Environment.CurrentDirectory : rootPath;
         var targetVersionFileSearchPath =
             string.IsNullOrEmpty(targetVersionFile) ? gitSearchDirectory : targetVersionFile;

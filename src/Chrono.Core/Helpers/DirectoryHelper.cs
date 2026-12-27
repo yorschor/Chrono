@@ -241,11 +241,14 @@ public static class DirectoryHelper
         return relative.ToString().Split(Path.DirectorySeparatorChar).Length - 1;
     }
 
+    internal static bool HasVersionFileExtension(string fileName) =>
+        VersionFileExtensions.Contains(Path.GetExtension(fileName), StringComparer.OrdinalIgnoreCase);
+
     private static string[] GetCandidateFileNames(string targetFileName)
     {
         // Any name ending in .yml or .yaml also matches the other extension, the name as written comes first.
         var extension = Path.GetExtension(targetFileName);
-        if (!VersionFileExtensions.Contains(extension, StringComparer.OrdinalIgnoreCase))
+        if (!HasVersionFileExtension(targetFileName))
         {
             return [targetFileName];
         }
