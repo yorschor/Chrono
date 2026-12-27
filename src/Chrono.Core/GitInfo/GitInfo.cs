@@ -84,7 +84,8 @@ namespace Chrono.Core.GitInfo
     public class GitHubProvider : IGitInfoProvider
     {
         public string BranchName => Environment.GetEnvironmentVariable("GITHUB_REF");
-        public string TagName => Environment.GetEnvironmentVariable("GITHUB_REF");
+        // GITHUB_REF is also set for branches.
+        public string TagName => BranchName?.StartsWith("refs/tags/", StringComparison.Ordinal) == true ? BranchName : "";
         public string CommitHash => Environment.GetEnvironmentVariable("GITHUB_SHA");
         public string CommitShortHash => CommitHash.Substring(0, 7);
         public Result LoadGitInfo(bool allowDirtyRepo, string dirtyRepoPlaceholder = "") => Result.Ok();
@@ -120,7 +121,8 @@ namespace Chrono.Core.GitInfo
     public class AzureDevOpsProvider : IGitInfoProvider
     {
         public string BranchName => Environment.GetEnvironmentVariable("BUILD_SOURCEBRANCHNAME");
-        public string TagName => Environment.GetEnvironmentVariable("BUILD_SOURCEBRANCHNAME");
+        // BUILD_SOURCEBRANCHNAME has no prefix that tells a tag from a branch.
+        public string TagName => Environment.GetEnvironmentVariable("BUILD_SOURCEBRANCH")?.StartsWith("refs/tags/", StringComparison.Ordinal) == true ? BranchName : "";
         public string CommitHash => Environment.GetEnvironmentVariable("BUILD_SOURCEVERSION");
         public string CommitShortHash => CommitHash.Substring(0, 7);
         public Result LoadGitInfo(bool allowDirtyRepo, string dirtyRepoPlaceholder = "") => Result.Ok();

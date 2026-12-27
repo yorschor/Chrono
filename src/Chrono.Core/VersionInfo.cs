@@ -535,6 +535,7 @@ public class VersionInfo
         {
             var isTagSchema = matchSchema.StartsWith("tag::");
             var regexSchema = isTagSchema ? matchSchema.Substring(5) : matchSchema;
+            if (isTagSchema && string.IsNullOrEmpty(GitInfoProvider.TagName)) continue;
 
             var match = Regex.Match(gitRef, regexSchema);
             if (!match.Success) continue;
