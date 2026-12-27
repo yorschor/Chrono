@@ -23,7 +23,7 @@ public class CreateReleaseBranchCommand : Command<CreateReleaseBranchCommand.Set
 	{
 		NLogHelper.SetLogLevel(settings.Trace);
 		var versionInfo = settings.ValidateVersionInfo();
-		if (versionInfo is null) return settings.GetReturnCode(1);
+		if (versionInfo is null) return 1;
 
 		// 1 Create new branch according to schema without checking out
 		var newBranchNameResult = versionInfo.GetNewBranchNameFromKey(settings.BranchKey);

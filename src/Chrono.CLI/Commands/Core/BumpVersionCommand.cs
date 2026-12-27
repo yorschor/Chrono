@@ -23,7 +23,7 @@ public class BumpVersionCommand : Command<BumpVersionCommand.Settings>
 		NLogHelper.SetLogLevel(settings.Trace);
 
 		var versionInfo = settings.ValidateVersionInfo();
-		if (versionInfo is null) return settings.GetReturnCode(1);
+		if (versionInfo is null) return 1;
 		var res = versionInfo.BumpVersion(settings.VersionComponent);
 		if (!res)
 		{

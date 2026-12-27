@@ -16,7 +16,7 @@ public class CreateTagCommand : Command<CreateTagCommand.Settings>
 		{
 			NLogHelper.SetLogLevel(settings.Trace);
 			var versionInfo = settings.ValidateVersionInfo();
-			if (versionInfo is null) return settings.GetReturnCode(1);
+			if (versionInfo is null) return 1;
 
 			var newTagNameResult = versionInfo.ResolveSchema(versionInfo.CurrentBranchConfig.NewTagSchema);
 

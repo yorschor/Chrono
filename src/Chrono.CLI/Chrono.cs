@@ -98,8 +98,6 @@ public class BaseCommandSettings : CommandSettings
         return false;
     }
 
-    public int GetReturnCode(int originalCode) => IgnoreDirty ? 0 : originalCode;
-
     internal VersionInfo? ValidateVersionInfo()
     {
         var infoGetResult = VersionInfo.Get(IgnoreDirty, versionFileName: VersionFileName);
