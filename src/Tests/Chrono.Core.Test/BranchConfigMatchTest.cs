@@ -42,6 +42,15 @@ public class BranchConfigMatchTest : IDisposable
     }
 
     [Theory]
+    [InlineData("")]
+    [InlineData("    match:\n")]
+    [InlineData("    match: []\n")]
+    public void ConfigWithoutMatch_NeverMatches(string match)
+    {
+        Assert.Equal("default", VersionFor(new RefProvider("main", ""), match));
+    }
+
+    [Theory]
     [InlineData("refs/heads/vnext", "default")]
     [InlineData("refs/tags/vnext", "release")]
     public void TagPattern_AzureDevOps_TellsTagsFromBranches(string sourceBranch, string expected)
