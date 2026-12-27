@@ -9,6 +9,7 @@ A version file consists of 3 different parts.
 
 In general a version file needs at least the version property and the default config (which includes a release config).
 You can also inherit from another version file by specifying the inheritFrom property. 
+It takes a URL or a local file, for example `file://../version.yml`. A relative path starts at the directory of the version file that contains it, and the inherited file can have any name.
 
 NOTE: Only one version file can be inherited from.
 

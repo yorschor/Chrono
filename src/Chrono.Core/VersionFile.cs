@@ -106,7 +106,7 @@ public class VersionFile
                 var filePath = uri.Substring(7);
                 if (!string.IsNullOrEmpty(contextPath))
                 {
-                    filePath = DirectoryHelper.AppendPathsWithPotentialFileName(contextPath, filePath, "version.yml");
+                    filePath = ResolveInheritedPath(contextPath, filePath);
                 }
 
                 filePath = Path.GetFullPath(filePath);
@@ -134,6 +134,23 @@ public class VersionFile
         {
             return Result.Fail<string>($"Failed to fetch version file from {uri} to inherit from: {ex.Message}");
         }
+    }
+
+    /// <summary>
+    /// Resolves an inheritFrom path relative to the directory of the version file that contains it, whatever that
+    /// file is called. If the path is a directory, the "version.yml" (or "version.yaml") in it is used.
+    /// </summary>
+    private static string ResolveInheritedPath(string versionFilePath, string inheritedPath)
+    {
+        var baseDirectory = Directory.Exists(versionFilePath) ? versionFilePath : Path.GetDirectoryName(versionFilePath);
+        var resolved = Path.GetFullPath(Path.Combine(baseDirectory ?? "", inheritedPath));
+        if (!Directory.Exists(resolved))
+        {
+            return resolved;
+        }
+
+        var versionFile = DirectoryHelper.Find(resolved, resolved);
+        return versionFile ? versionFile.Data : Path.Combine(resolved, "version.yml");
     }
 
     /// <summary>
