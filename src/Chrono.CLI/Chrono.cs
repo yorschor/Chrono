@@ -77,16 +77,15 @@ public class BaseCommandSettings : CommandSettings
             startDir = Directory.GetCurrentDirectory();
         }
 
-        var repoPath = Repository.Discover(Environment.CurrentDirectory);
+        var repoPath = Repository.Discover(startDir);
         Logger.Trace($"Discovered Repo: {repoPath}");
-        var rootPath = Directory.GetParent(repoPath)?.Parent?.FullName;
-        Logger.Trace($"Root: {rootPath}");
-        if (string.IsNullOrEmpty(rootPath))
+        if (string.IsNullOrEmpty(repoPath))
         {
             return Result.Fail<Repository>($"No Repo found from starting directory {startDir}");
         }
 
-        return Result.Ok(new Repository(rootPath));
+        // Open the discovered git directory itself. In a linked worktree or submodule it is not "<root>/.git".
+        return Result.Ok(new Repository(repoPath));
     }
 
     public bool ContinueIfDirty()
