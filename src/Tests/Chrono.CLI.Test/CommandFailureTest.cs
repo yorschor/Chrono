@@ -82,4 +82,20 @@ public class CommandFailureTest
         Assert.True(exitCode == 0, output);
         Assert.Contains("version: 2.0.0\n", File.ReadAllText(path).ReplaceLineEndings("\n"));
     }
+
+    [Fact]
+    public void Release_WithoutReleaseSection_FailsAndChangesNothing()
+    {
+        var path = Path.Combine(_app.TempDirectory, "version.yml");
+        const string content = "version: 1.0.0\ndefault:\n  versionSchema: '{major}.{minor}.{patch}'\n";
+        File.WriteAllText(path, content);
+
+        var (exitCode, output) = _app.Run(["release", "-ci"]);
+
+        Assert.Equal(1, exitCode);
+        Assert.Contains("No release config defined", output);
+        Assert.Equal(content, File.ReadAllText(path));
+        using var repo = new Repository(_app.TempDirectory);
+        Assert.Single(repo.Branches);
+    }
 }

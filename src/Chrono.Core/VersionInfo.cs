@@ -48,6 +48,8 @@ public class VersionInfo
 
     #region Members
 
+    private const string ReleaseConfigKey = "Default_Release_Config";
+
     private Dictionary<string, BranchConfig> SearchBranches { get; set; }
     private readonly Logger _logger = LogManager.GetCurrentClassLogger();
     private readonly string _versionPath;
@@ -93,7 +95,7 @@ public class VersionInfo
         }
 
         SearchBranches = new Dictionary<string, BranchConfig>(File.Branches);
-        SearchBranches.Add("Default_Release_Config", File.Default.Release);
+        SearchBranches.Add(ReleaseConfigKey, File.Default.Release);
 
         var currentBranchResult = GetConfigForCurrentBranch();
         if (!currentBranchResult)
@@ -436,7 +438,7 @@ public class VersionInfo
 
     public Result<string> GetNewBranchNameFromKey(string key)
     {
-        if (SearchBranches.TryGetValue(key, out var branchConfig))
+        if (SearchBranches.TryGetValue(key, out var branchConfig) && branchConfig is not null)
         {
             var newBranchName = branchConfig.NewBranchSchema;
             if (string.IsNullOrEmpty(newBranchName))
@@ -447,12 +449,12 @@ public class VersionInfo
             return ResolveSchema(newBranchName);
         }
 
-        return Result.Fail<string>($"No config for branch {key} found");
+        return Result.Fail<string>(MissingConfigMessage(key, "newBranchSchema"));
     }
 
     public Result<string> GetNewTagNameFromKey(string key)
     {
-        if (SearchBranches.TryGetValue(key, out var branchConfig))
+        if (SearchBranches.TryGetValue(key, out var branchConfig) && branchConfig is not null)
         {
             var newTagName = branchConfig.NewTagSchema;
             if (string.IsNullOrEmpty(newTagName))
@@ -463,12 +465,19 @@ public class VersionInfo
             return ResolveSchema(newTagName);
         }
 
-        return Result.Fail<string>($"No config for branch {key} found");
+        return Result.Fail<string>(MissingConfigMessage(key, "newTagSchema"));
     }
 
     #endregion
 
     #region Internal
+
+    private string MissingConfigMessage(string key, string schemaName)
+    {
+        return key == ReleaseConfigKey
+            ? $"No release config defined in {_versionPath}. Add a 'release' section with a '{schemaName}' below 'default'."
+            : $"No config for branch {key} found";
+    }
 
     private Result CheckFileVersion()
     {
