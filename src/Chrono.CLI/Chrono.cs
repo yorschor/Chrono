@@ -110,7 +110,12 @@ public class BaseCommandSettings : CommandSettings
         }
 
         var versionInfo = infoGetResult.Data;
-        if (!versionInfo.GetVersion()) return null;
+        var versionResult = versionInfo.GetVersion();
+        if (!versionResult)
+        {
+            versionResult.PrintFailures();
+            return null;
+        }
 
         return ContinueIfDirty() ? versionInfo : null;
     }

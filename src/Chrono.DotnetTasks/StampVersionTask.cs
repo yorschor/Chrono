@@ -36,19 +36,25 @@ public class StampVersionTask : Microsoft.Build.Utilities.Task
             }
 
             var parseFullVersionResult = infoGetResult.Data.GetVersion();
-            if (parseFullVersionResult)
+            if (!parseFullVersionResult)
             {
-                InformationalVersion = parseFullVersionResult.Data;
-                PackageVersion = parseFullVersionResult.Data;
+                Log.LogError(parseFullVersionResult.Message);
+                return false;
             }
+
+            InformationalVersion = parseFullVersionResult.Data;
+            PackageVersion = parseFullVersionResult.Data;
 
             Log.LogMessage("Chrono -> Resolving full version to " + parseFullVersionResult.Data);
             var parseNumericVersionResult = infoGetResult.Data.GetNumericVersion();
-            if (parseNumericVersionResult.Success)
+            if (!parseNumericVersionResult)
             {
-                AssemblyVersion = parseNumericVersionResult.Data;
-                FileVersion = parseNumericVersionResult.Data;
+                Log.LogError(parseNumericVersionResult.Message);
+                return false;
             }
+
+            AssemblyVersion = parseNumericVersionResult.Data;
+            FileVersion = parseNumericVersionResult.Data;
 
             Log.LogMessage("Chrono -> Resolving numeric version to " + parseNumericVersionResult.Data);
 

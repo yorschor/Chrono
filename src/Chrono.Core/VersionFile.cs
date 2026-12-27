@@ -40,10 +40,6 @@ public class VersionFile
         var mainYamlContent = File.ReadAllText(path);
         var finalYamlContent = mainYamlContent;
 
-        var deserializer = new DeserializerBuilder()
-            .WithNamingConvention(CamelCaseNamingConvention.Instance)
-            .Build();
-
         var parseResult = TryParseYaml(mainYamlContent);
         if (!parseResult)
         {
@@ -82,7 +78,7 @@ public class VersionFile
 
         finishedVersionFile.Branches ??= new Dictionary<string, BranchConfig>();
         finishedVersionFile.Default ??= new DefaultConfig();
-        return Result.Ok(deserializer.Deserialize<VersionFile>(finalYamlContent));
+        return Result.Ok(finishedVersionFile);
     }
 
 
