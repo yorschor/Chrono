@@ -21,7 +21,7 @@ Secondly you also either need to have the Chrono CLI installed or use the Chrono
 
 The CLI provides a convenience command "_chrono init_" to create a version.yml and optionally a Directory.Build.props file for setting up initial versioning.
 
-Next up create a version.yml (for now only a version.yml at the root of your git repo is supported)
+Next up create a version.yml. Chrono looks for it in the current directory and then in its parent directories, up to the root of your git repo. Use `-f` for a different file name, for example `chrono get -f component.yml`.
 
 For the content of version.yml either checkout the default example below.
 
