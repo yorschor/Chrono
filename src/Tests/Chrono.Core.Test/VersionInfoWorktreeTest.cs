@@ -79,6 +79,32 @@ public class VersionInfoWorktreeTest : IDisposable
         Assert.Equal("1.2.3", result.Data.File.Version);
     }
 
+    [Theory]
+    [InlineData("")]
+    [InlineData("version.yml")]
+    public void Get_TargetNamesAYamlFile_UsesExactlyThatFile(string versionFileName)
+    {
+        var component = Path.Combine(_mainRepoDirectory, "component.yml");
+        File.WriteAllText(component, VersionYamlContent.Replace("1.2.3", "9.0.0"));
+
+        var result = VersionInfo.Get(rootPath: _mainRepoDirectory, targetVersionFile: component, versionFileName: versionFileName);
+
+        Assert.True(result.Success, result.Message);
+        Assert.Equal("9.0.0", result.Data.File.Version);
+    }
+
+    [Fact]
+    public void Get_TargetNamesAnotherFile_SearchesFromItsDirectory()
+    {
+        var project = Path.Combine(_mainRepoDirectory, "App.csproj");
+        File.WriteAllText(project, "<Project/>");
+
+        var result = VersionInfo.Get(rootPath: _mainRepoDirectory, targetVersionFile: project);
+
+        Assert.True(result.Success, result.Message);
+        Assert.Equal("1.2.3", result.Data.File.Version);
+    }
+
     [Fact]
     public void Get_NonexistentTargetInsideRepo_Fails()
     {
