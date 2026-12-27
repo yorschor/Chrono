@@ -18,7 +18,7 @@ get:version:
       dotenv: build.env
 ----
 
-=== Generic CI (OneDev and others)
+=== Generic CI (e.g. OneDev)
 
 For CI systems without a built-in provider, opt in explicitly with `CHRONO_CI` and pass branch, tag and commit through the `CHRONO_*` variables.
 With `CHRONO_CI` set, `-e` needs no git repository. Without one, `version.yml` is searched from the current directory upwards, all the way to the filesystem root
