@@ -530,7 +530,7 @@ public class VersionInfo
             ? GitInfoProvider.TagName
             : GitInfoProvider.BranchName;
 
-        if (config is null || !config.Match.Any()) return false;
+        if (config?.Match is null) return false;
         foreach (var matchSchema in config.Match)
         {
             var isTagSchema = matchSchema.StartsWith("tag::");
